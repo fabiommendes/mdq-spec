@@ -143,8 +143,12 @@ export function Code(props: CodeProps): JSX.Element {
 								const shown = text();
 								const live = box.value;
 								if (first && hydrating && live !== box.defaultValue) {
-									setTyped(live);
-									props.onChange?.(live);
+									// After the hydration pass: a parent that
+									// renders new nodes in reaction breaks it.
+									queueMicrotask(() => {
+										setTyped(live);
+										props.onChange?.(live);
+									});
 								} else {
 									box.value = shown;
 								}

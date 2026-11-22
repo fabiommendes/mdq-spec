@@ -80,7 +80,7 @@ describe.each([
 	"essay",
 	"code",
 ] as const)("%s typed before hydration", (name) => {
-	it("keeps the typed text and reports it", () => {
+	it("keeps the typed text and reports it", async () => {
 		const seen: string[] = [];
 		const { served, hydrated } = hydrateCase(name, "textarea", {
 			typedEarly: "typed early",
@@ -88,6 +88,8 @@ describe.each([
 		});
 		expect(hydrated).toBe(served);
 		expect(hydrated?.value).toBe("typed early");
+		expect(seen).toEqual([]);
+		await Promise.resolve();
 		expect(seen).toEqual(["typed early"]);
 	});
 
