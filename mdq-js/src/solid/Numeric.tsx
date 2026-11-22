@@ -20,8 +20,6 @@ export interface NumericProps {
 	 * response.
 	 */
 	onChange?: (value: string | null) => void;
-	/** Any change puts the box back to `value`. See `NumericInputProps.resetKey`. */
-	resetKey?: unknown;
 	/** `answer` by default. */
 	mode?: QuestionMode;
 	/** Leaves out the score badge in `review` mode. The mark stays. */
@@ -103,7 +101,6 @@ export function Numeric(props: NumericProps): JSX.Element {
 						domain={props.question.domain}
 						unit={unit()}
 						value={props.value}
-						resetKey={props.resetKey}
 						onChange={(next) => props.onChange?.(next)}
 						disabled={mode() !== "answer"}
 						placeholder={messages().yourAnswer}

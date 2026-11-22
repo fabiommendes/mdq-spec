@@ -71,15 +71,6 @@ describe("answer mode", () => {
 		expect(seen).toEqual([]);
 	});
 
-	it("goes back to a value the parent reasserts when resetKey changes", () => {
-		const [key, setKey] = createSignal(0);
-		render(() => <Numeric question={question} value={null} resetKey={key()} />);
-		type("-");
-		expect(input().value).toBe("-");
-		setKey(1);
-		expect(input().value).toBe("");
-	});
-
 	it("follows a value that changes while the box holds a malformed text", () => {
 		const [value, setValue] = createSignal<NumericResponse | null>("12");
 		render(() => <Numeric question={question} value={value()} />);
