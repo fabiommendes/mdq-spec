@@ -26,6 +26,12 @@ export interface NumericInputProps {
 	 * yet and which grading would refuse.
 	 */
 	onChange?: (value: string | null) => void;
+	/**
+	 * Any change puts the box back to `value`, dropping a malformed text that
+	 * was never sent. A host that clears the answer with a `value` the box
+	 * already saw (`null` again) bumps it, because the box cannot see that.
+	 */
+	resetKey?: unknown;
 	disabled?: boolean;
 	id?: string;
 	placeholder?: string;
@@ -84,16 +90,23 @@ export function NumericInput(props: NumericInputProps): JSX.Element {
 	const [left, setLeft] = createSignal(false);
 
 	let seen = responseText(props.value ?? null);
+	let seenKey = props.resetKey;
 
 	// Follows `value` once the two disagree as responses, so a half-typed
 	// "3.50" is not rewritten to "3.5" under the caret. A malformed text is
 	// never sent, so the parent keeps the previous response: that is no news
-	// to follow, only a `value` that changed is.
+	// to follow, only a `value` that changed, or a `resetKey`, is.
 	createEffect(() => {
 		if (props.value === undefined) return;
 		const incoming = responseText(props.value);
-		const changed = incoming !== seen;
+		const reset = props.resetKey !== seenKey;
+		seenKey = props.resetKey;
+		const changed = incoming !== seen || reset;
 		seen = incoming;
+		if (reset) {
+			setText(incoming ?? "");
+			return;
+		}
 		if (
 			!changed &&
 			text().trim() !== "" &&

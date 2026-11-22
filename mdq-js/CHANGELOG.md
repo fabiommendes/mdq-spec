@@ -13,6 +13,7 @@ that it implements.
 ### Changed
 
 - `NumericInput`, `Numeric` and numeric blanks of `FillIn` no longer call `onChange` while the text is not a valid response (`-`, `1e`). Before, they sent `null`, which a host saved as a cleared answer. An emptied box still sends `null`.
+- `Numeric` and `NumericInput` take `resetKey`: a change puts the box back to `value`, which clears a malformed text when the host resets to a value the box already saw.
 
 ### Fixed
 
