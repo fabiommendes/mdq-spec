@@ -7,6 +7,7 @@ import {
 	type ParentProps,
 	Show,
 	Switch,
+	sharedConfig,
 } from "solid-js";
 import type { PublicEssayQuestion } from "../index.js";
 import type { TextResponse } from "../responses.js";
@@ -111,11 +112,26 @@ export function Essay(props: EssayProps): JSX.Element {
 					<Show when={content() === "code" && props.question.highlight}>
 						{(language) => <span class="mdq-language">{language()}</span>}
 					</Show>
-					{/* A textarea ignores a `value` attribute, so the server markup carries the text as content. The effect on `ref` sets the live `value`, which hydration does not. */}
+					{/* A textarea ignores a `value` attribute, so the server markup carries the text as content. The effect on `ref` sets the live `value`, which hydration does not. Text typed before hydration is kept and reported. */}
 					<textarea
 						class="mdq-textarea"
 						data-content={content()}
-						ref={(box) => createRenderEffect(() => (box.value = text()))}
+						ref={(box) => {
+							// The server content is `defaultValue`: a live value that differs was typed.
+							const hydrating = !!sharedConfig.context;
+							let first = true;
+							createRenderEffect(() => {
+								const shown = text();
+								const live = box.value;
+								if (first && hydrating && live !== box.defaultValue) {
+									setTyped(live);
+									props.onChange?.(live);
+								} else {
+									box.value = shown;
+								}
+								first = false;
+							});
+						}}
 						spellcheck={content() !== "code"}
 						placeholder={
 							content() === "code"

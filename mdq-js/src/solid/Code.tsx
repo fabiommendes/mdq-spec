@@ -6,6 +6,7 @@ import {
 	type JSX,
 	type ParentProps,
 	Show,
+	sharedConfig,
 } from "solid-js";
 import type { PublicCodeQuestion } from "../index.js";
 import { firstFencedCode } from "../parser/index.js";
@@ -130,11 +131,26 @@ export function Code(props: CodeProps): JSX.Element {
 					<Show when={props.question.language}>
 						{(language) => <span class="mdq-language">{language()}</span>}
 					</Show>
-					{/* A textarea ignores a `value` attribute, so the server markup carries the text as content. The effect on `ref` sets the live `value`, which hydration does not. */}
+					{/* A textarea ignores a `value` attribute, so the server markup carries the text as content. The effect on `ref` sets the live `value`, which hydration does not. Text typed before hydration is kept and reported. */}
 					<textarea
 						class="mdq-textarea"
 						data-content="code"
-						ref={(box) => createRenderEffect(() => (box.value = text()))}
+						ref={(box) => {
+							// The server content is `defaultValue`: a live value that differs was typed.
+							const hydrating = !!sharedConfig.context;
+							let first = true;
+							createRenderEffect(() => {
+								const shown = text();
+								const live = box.value;
+								if (first && hydrating && live !== box.defaultValue) {
+									setTyped(live);
+									props.onChange?.(live);
+								} else {
+									box.value = shown;
+								}
+								first = false;
+							});
+						}}
 						spellcheck={false}
 						placeholder={messages().writeCodePlaceholder}
 						onInput={(event) => {

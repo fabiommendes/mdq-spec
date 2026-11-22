@@ -10,6 +10,10 @@ that it implements.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Essay` and `Code` keep the text typed before hydration and report it through `onChange`, instead of overwriting it with the saved answer.
+
 ## [0.3.0] - 2026-11-20
 
 Implements MDQ specification 0.3.0. The `$id` of the bundled schema is now `https://cdn.jsdelivr.net/npm/@mdq-format/schema@0.3/mdq.schema.json`.

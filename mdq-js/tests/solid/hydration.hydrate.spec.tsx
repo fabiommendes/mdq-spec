@@ -11,7 +11,14 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
  * Returns the field the server HTML had, the signal that drives the answer
  * and the dispose function of the hydrated tree.
  */
-function hydrateCase(name: CaseName, selector: string) {
+function hydrateCase(
+	name: CaseName,
+	selector: string,
+	{
+		typedEarly,
+		onChange,
+	}: { typedEarly?: string; onChange?: (text: string) => void } = {},
+) {
 	const html = inject("serverHtml")[name];
 	if (html === undefined) throw new Error(`no server HTML for "${name}"`);
 	const root = document.createElement("div");
@@ -21,9 +28,12 @@ function hydrateCase(name: CaseName, selector: string) {
 	if (!served)
 		throw new Error(`no ${selector} in the server HTML of "${name}"`);
 
+	// What the student typed before the JavaScript arrived.
+	if (typedEarly !== undefined) served.value = typedEarly;
+
 	const { view, answer } = cases[name];
 	const [current, setCurrent] = createSignal<string>(answer);
-	hydrate(() => views[view](current), root);
+	hydrate(() => views[view](current, onChange), root);
 	const hydrated = root.querySelector<Field>(selector);
 	return { served, hydrated, setAnswer: setCurrent };
 }
@@ -63,6 +73,31 @@ describe("essay", () => {
 		const { served, hydrated } = hydrateCase("essay-empty", "textarea");
 		expect(hydrated).toBe(served);
 		expect(hydrated?.value).toBe("");
+	});
+});
+
+describe.each([
+	"essay",
+	"code",
+] as const)("%s typed before hydration", (name) => {
+	it("keeps the typed text and reports it", () => {
+		const seen: string[] = [];
+		const { served, hydrated } = hydrateCase(name, "textarea", {
+			typedEarly: "typed early",
+			onChange: (text) => seen.push(text),
+		});
+		expect(hydrated).toBe(served);
+		expect(hydrated?.value).toBe("typed early");
+		expect(seen).toEqual(["typed early"]);
+	});
+
+	it("reports nothing when the box still holds the saved text", () => {
+		const seen: string[] = [];
+		const { hydrated } = hydrateCase(name, "textarea", {
+			onChange: (text) => seen.push(text),
+		});
+		expect(hydrated?.value).toBe(cases[name].answer);
+		expect(seen).toEqual([]);
 	});
 });
 
