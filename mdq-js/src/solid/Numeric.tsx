@@ -15,8 +15,9 @@ export interface NumericProps {
 	value?: NumericResponse | null;
 	/**
 	 * Gets the entered text as a response string (`"3.1415"`, `"1/3"`), or
-	 * `null` for an empty box or a text that is not a valid number. The unit
-	 * is the declared one and is not part of the response.
+	 * `null` for an emptied box. A text that is not a valid number yet (`-`)
+	 * is not reported. The unit is the declared one and is not part of the
+	 * response.
 	 */
 	onChange?: (value: string | null) => void;
 	/** `answer` by default. */

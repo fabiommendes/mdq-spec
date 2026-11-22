@@ -101,7 +101,7 @@ describe("answer mode", () => {
 		]);
 	});
 
-	it("treats a numeric text that is not valid as an empty blank", () => {
+	it("does not report a numeric text that is not valid", () => {
 		const seen: FillInResponse[] = [];
 		render(() => (
 			<FillIn
@@ -111,6 +111,8 @@ describe("answer mode", () => {
 			/>
 		));
 		fireEvent.input(input(0), { target: { value: "5.5" } });
+		expect(seen).toEqual([]);
+		fireEvent.input(input(0), { target: { value: "" } });
 		expect(seen).toEqual([{}]);
 	});
 

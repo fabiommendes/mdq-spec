@@ -21,8 +21,9 @@ export interface NumericInputProps {
 	value?: NumericResponse | null;
 	/**
 	 * Gets the text as a response string, trimmed, when it is a valid response
-	 * for the `domain`; `null` when the box is empty or holds something else.
-	 * A malformed text is never sent: grading would refuse it.
+	 * for the `domain`, and `null` when the box is emptied. It is not called
+	 * while the box holds a malformed text (`-`, `1e`), which is no response
+	 * yet and which grading would refuse.
 	 */
 	onChange?: (value: string | null) => void;
 	disabled?: boolean;
@@ -46,7 +47,7 @@ export function isNumericText(text: string, domain: NumericDomain): boolean {
 	}
 }
 
-/** The response string for the text in a box: trimmed, or `null` if not valid. */
+/** The response string for the text in a box: trimmed, or `null` if empty or not valid. */
 function submitted(text: string, domain: NumericDomain): string | null {
 	const trimmed = text.trim();
 	return isNumericText(trimmed, domain) ? trimmed : null;
@@ -82,11 +83,24 @@ export function NumericInput(props: NumericInputProps): JSX.Element {
 	const [text, setText] = createSignal(responseText(props.value ?? null) ?? "");
 	const [left, setLeft] = createSignal(false);
 
+	let seen = responseText(props.value ?? null);
+
 	// Follows `value` once the two disagree as responses, so a half-typed
-	// "3.50" is not rewritten to "3.5" under the caret.
+	// "3.50" is not rewritten to "3.5" under the caret. A malformed text is
+	// never sent, so the parent keeps the previous response: that is no news
+	// to follow, only a `value` that changed is.
 	createEffect(() => {
 		if (props.value === undefined) return;
 		const incoming = responseText(props.value);
+		const changed = incoming !== seen;
+		seen = incoming;
+		if (
+			!changed &&
+			text().trim() !== "" &&
+			submitted(text(), props.domain) === null
+		) {
+			return;
+		}
 		if (!sameResponse(submitted(text(), props.domain), incoming)) {
 			setText(incoming ?? "");
 		}
@@ -126,7 +140,10 @@ export function NumericInput(props: NumericInputProps): JSX.Element {
 						// new value together.
 						batch(() => {
 							setText(input.value);
-							props.onChange?.(submitted(input.value, props.domain));
+							const sent = submitted(input.value, props.domain);
+							if (sent !== null || input.value.trim() === "") {
+								props.onChange?.(sent);
+							}
 						});
 						// The effect above puts back the text of a parent that does
 						// not apply the edit. The DOM follows it once the update has

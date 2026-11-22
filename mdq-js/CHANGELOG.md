@@ -10,6 +10,10 @@ that it implements.
 
 ## [Unreleased]
 
+### Changed
+
+- `NumericInput`, `Numeric` and numeric blanks of `FillIn` no longer call `onChange` while the text is not a valid response (`-`, `1e`). Before, they sent `null`, which a host saved as a cleared answer. An emptied box still sends `null`.
+
 ### Fixed
 
 - `Essay` and `Code` keep the text typed before hydration and report it through `onChange`, instead of overwriting it with the saved answer.

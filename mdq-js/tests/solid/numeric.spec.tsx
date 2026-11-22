@@ -58,7 +58,7 @@ describe("answer mode", () => {
 		expect(seen).toEqual(["9.80", "9.81", null]);
 	});
 
-	it("sends null for a text that is not a valid response", () => {
+	it("sends nothing while the text is not a valid response", () => {
 		const seen: (string | null)[] = [];
 		render(() => (
 			<Numeric question={question} onChange={(v) => seen.push(v)} />
@@ -67,7 +67,35 @@ describe("answer mode", () => {
 		type("1/3");
 		type("about ten");
 		type("3.");
-		expect(seen).toEqual([null, null, null, null]);
+		type("-");
+		expect(seen).toEqual([]);
+	});
+
+	it("sends null once the box is emptied after an invalid text", () => {
+		const seen: (string | null)[] = [];
+		render(() => (
+			<Numeric question={question} onChange={(v) => seen.push(v)} />
+		));
+		type("9.8");
+		type("-");
+		type("");
+		expect(seen).toEqual(["9.8", null]);
+	});
+
+	it("keeps an invalid text while the value stays the same", () => {
+		const [value, setValue] = createSignal<NumericResponse | null>("12");
+		render(() => (
+			<Numeric
+				question={question}
+				value={value()}
+				onChange={(v) => setValue(v)}
+			/>
+		));
+		type("-");
+		expect(input().value).toBe("-");
+		type("-5");
+		expect(input().value).toBe("-5");
+		expect(value()).toBe("-5");
 	});
 
 	it("takes a fraction only in the fraction domain", () => {
@@ -85,7 +113,7 @@ describe("answer mode", () => {
 		render(() => <Numeric question={whole} onChange={(v) => seen.push(v)} />);
 		type("27");
 		type("26.5");
-		expect(seen).toEqual(["27", null]);
+		expect(seen).toEqual(["27"]);
 	});
 
 	it("warns about an invalid text only after the box is left", () => {
