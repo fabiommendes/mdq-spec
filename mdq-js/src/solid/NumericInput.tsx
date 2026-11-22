@@ -101,19 +101,17 @@ export function NumericInput(props: NumericInputProps): JSX.Element {
 		const incoming = responseText(props.value);
 		const reset = props.resetKey !== seenKey;
 		seenKey = props.resetKey;
-		const changed = incoming !== seen || reset;
+		const changed = incoming !== seen;
 		seen = incoming;
-		if (reset) {
+		const malformed =
+			text().trim() !== "" && submitted(text(), props.domain) === null;
+		// "Equal as responses" cannot tell a malformed text from an empty
+		// answer, so a new value takes over the box on its own.
+		if (reset || (changed && malformed)) {
 			setText(incoming ?? "");
 			return;
 		}
-		if (
-			!changed &&
-			text().trim() !== "" &&
-			submitted(text(), props.domain) === null
-		) {
-			return;
-		}
+		if (malformed) return;
 		if (!sameResponse(submitted(text(), props.domain), incoming)) {
 			setText(incoming ?? "");
 		}

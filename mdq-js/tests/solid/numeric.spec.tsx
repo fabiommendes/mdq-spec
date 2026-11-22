@@ -80,6 +80,15 @@ describe("answer mode", () => {
 		expect(input().value).toBe("");
 	});
 
+	it("follows a value that changes while the box holds a malformed text", () => {
+		const [value, setValue] = createSignal<NumericResponse | null>("12");
+		render(() => <Numeric question={question} value={value()} />);
+		type("-");
+		expect(input().value).toBe("-");
+		setValue(null);
+		expect(input().value).toBe("");
+	});
+
 	it("sends null once the box is emptied after an invalid text", () => {
 		const seen: (string | null)[] = [];
 		render(() => (

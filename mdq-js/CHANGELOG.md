@@ -17,6 +17,7 @@ that it implements.
 
 ### Fixed
 
+- `NumericInput` follows a `value` that changes while the box holds a malformed text (a cleared answer used to leave `-` in the box).
 - `Essay` and `Code` keep the text typed before hydration and report it through `onChange`, instead of overwriting it with the saved answer.
 
 ## [0.3.0] - 2026-11-20
