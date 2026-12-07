@@ -447,6 +447,33 @@ questions:
       - response: { biome: right }
         scores: { partial: 1, no-mistakes: 1, all-or-nothing: 1, symmetric: 1 }
 
+  # With two blanks, "partial" floors the mean, not each blank: the -0.5 of
+  # one blank still takes credit from the other one. Taking each negative
+  # blank score as 0 would give 0.5 in the first example.
+  - name: "Negative choice score with two blanks"
+    question:
+      stem: "A capital do Brasil é [^capital] e o maior bioma é [^biome]."
+      blanks:
+        - id: capital
+          type: multiple-choice
+          choices:
+            - { id: right, text: "Brasília", score: 1 }
+            - { id: wrong, text: "Salvador", score: 0 }
+        - id: biome
+          type: multiple-choice
+          choices:
+            - { id: wrong, text: "o Pampa", score: -0.5 }
+            - { id: right, text: "a Amazônia", score: 1 }
+    examples:
+      - response: { capital: right, biome: wrong }
+        scores: { partial: 0.25, no-mistakes: 0, all-or-nothing: 0, symmetric: 0.25 }
+        blanks: { capital: 1, biome: -0.5 }
+      - response: { capital: wrong, biome: wrong }
+        scores: { partial: 0, no-mistakes: 0, all-or-nothing: 0, symmetric: -0.25 }
+        blanks: { capital: 0, biome: -0.5 }
+      - response: { capital: right, biome: right }
+        scores: { partial: 1, no-mistakes: 1, all-or-nothing: 1, symmetric: 1 }
+
   # `diacritics` applies to the plain literals of a short answer blank
   # (fill-in.md, "Frontmatter"). The default is "fold".
   - name: "Diacritics folded by default"

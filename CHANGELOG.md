@@ -11,6 +11,10 @@ The specification uses [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Fixed
+
+- `fill-in.md`, Grading: `partial` floors the mean of the blank scores at 0; it does not take each negative blank score as 0. The old text contradicted the rule two paragraphs above ("A choice with a declared negative score keeps it under every strategy"), the corpus and both implementations. New grading vector with two blanks in `examples/grading/fill-in.yaml` ("Negative choice score with two blanks").
+
 ## [0.3.0] - 2026-11-20
 
 The `$id` of each schema is now `https://cdn.jsdelivr.net/npm/@mdq-format/schema@0.3/<file>`.

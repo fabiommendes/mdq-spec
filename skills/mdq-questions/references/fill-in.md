@@ -130,7 +130,8 @@ choice blanks can go negative). An empty blank (missing key or `null`) scores
 `no-mistakes` and `all-or-nothing` (a wrong pick is 0) and `symmetric` scores
 under `symmetric`. Then:
 
-* `partial`: mean of the blank scores, negatives taken as 0.
+* `partial`: mean of the blank scores, floored at 0. A negative blank score
+  still lowers the mean.
 * `no-mistakes`: 0 if any filled blank scores below 1; otherwise the mean, an
   empty blank counting 0.
 * `all-or-nothing`: 1 only if every blank is fully correct.

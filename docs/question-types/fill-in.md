@@ -536,8 +536,9 @@ What each kind of blank can score:
 
 The strategies combine those blank scores as follows:
 
-* **partial**: the mean of the blank scores, with any negative blank score
-  taken as 0. The result lies in the range `[0, 1]`.
+* **partial**: the mean of the blank scores, with a negative mean taken as
+  0. A negative blank score counts in the mean, so it takes credit from the
+  other blanks. The result lies in the range `[0, 1]`.
 * **no-mistakes**: 0 if any blank the student filled scores below 1,
   otherwise the mean of the blank scores, where an empty blank scores 0. An
   empty blank is not a mistake, but a choice blank with a score below 1, even
