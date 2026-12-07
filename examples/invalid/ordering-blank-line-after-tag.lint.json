@@ -2,6 +2,7 @@
   {
     "code": "parse-error",
     "severity": "error",
-    "path": []
+    "path": [],
+    "line": 5
   }
 ]
