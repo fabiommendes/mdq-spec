@@ -153,3 +153,16 @@ Detalhes:
 - Canvas New Quizzes: confirmar quais partes do rp ele lê. Se só ler
   `correctResponse`, `partial` e `symmetric` viram tudo-ou-nada lá. Não
   muda o design, só a documentação.
+
+---
+by: claude
+
+Desvios da implementação (fase 1, `210b669`..`bb2a735`):
+
+- Tolerância numérica: intervalo exato com `gte`/`lte` em vez de `<equal toleranceMode>`. O `equal` subtrai floats e erra casos do corpus (3.14 vs 3.24 com tolerância 0.1).
+- Sem `decimal-separator`: a spec de numeric já rejeita vírgula.
+- Literais de short-answer saem como `patternMatch`, nunca `stringMatch`: o MDQ sempre apara as pontas, então `stringMatch` nunca é exato.
+- `[^id]` dentro de `<a>`, `<code>`, `<pre>` etc.: erro `blank-marker-mismatch`.
+- Pacote: erro em uma questão falha o pacote inteiro. Arquivo fora de `base_dir` não entra (`resource-missing`).
+- Código dividido em `_qti.py`, `_qti_xhtml.py`, `_qti_parts.py`, `_qti_answers.py`, `_qti_literal.py`, `_qti_regex.py`, `_qti_fill_in.py`, `_qti_ordering.py`, `_qti_manual.py`, `_qti_package.py`.
+- Divergência spec x modelo em fill-in `partial` registrada na issue própria; o QTI segue o modelo.
