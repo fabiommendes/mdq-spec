@@ -512,6 +512,8 @@ function parseOrderingContent(
 		throw new ParseError(
 			"the content of [ordering]: must start on the line right after " +
 				"the tag, with no blank line in between",
+			[],
+			lineOf(node),
 		);
 	}
 	cursor.read();

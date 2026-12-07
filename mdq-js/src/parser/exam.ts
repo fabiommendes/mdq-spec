@@ -415,10 +415,10 @@ export function parseExam(source: string): Exam {
 	return result.data;
 }
 
-/** The underline of a setext section heading. */
 /** The sections of an exam, between the instructions and the first question. */
 const EXAM_SECTIONS: ReadonlySet<string> = new Set([ATTACHMENTS]);
 
+/** The underline of a setext section heading. */
 const SECTION_UNDERLINE_RE = /^ {0,3}-+$/u;
 /** A `[section]` line of a question: `[extra]`, with or without `##`. */
 const SECTION_LINE_RE =

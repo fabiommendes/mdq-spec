@@ -18,6 +18,7 @@ that it implements.
 
 - `NumericInput` follows a `value` that changes while the box holds a malformed text (a cleared answer used to leave `-` in the box).
 - `Essay` and `Code` keep the text typed before hydration and report it through `onChange`, instead of overwriting it with the saved answer.
+- The `parse-error` for a blank line between `[ordering]:` and its block reports the line of the block, as mdq-py does, instead of no line.
 
 ## [0.3.0] - 2026-11-20
 
