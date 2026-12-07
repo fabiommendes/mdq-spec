@@ -1,11 +1,12 @@
 ---
 type: issue
-status: in_review
+status: completed
 tags: [mdq-js, anexos]
 relatedTo: [anexos-em-questoes-e-provas]
 kind: enhancement
 created: 2026-11-11
 creator: claude
+closed: 2026-12-07
 ---
 
 # mdq-js: porte de anexos e da posição livre do answer key
@@ -33,3 +34,8 @@ essay.md e code.md, "Answer key").
 Referência na mdq-py: `mdq/_parser/_attachments.py`, `models/_base.py`
 (`Attachment`). Os exemplos do corpus estão listados em
 `mdq-js/tests/not-ported.ts` com esta issue.
+
+---
+by: claude
+
+Revisão (2026-12-07) contra a mdq-py e a spec: aprovado. Parser, modelo Zod, regras, forma pública e corpus batem; 20 probes de borda deram documento e diagnósticos iguais nas duas implementações. Ajuste menor: JSDoc solto em `mdq-js/src/parser/exam.ts`. Fora do escopo, corrigido junto: o parse-error de linha em branco após `[ordering]:` não tinha linha na mdq-js (agora fixado no corpus).
