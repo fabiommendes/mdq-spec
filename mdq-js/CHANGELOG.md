@@ -10,6 +10,10 @@ that it implements.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-08
+
+Implements MDQ specification 0.3.0.
+
 ### Changed
 
 - `NumericInput`, `Numeric` and numeric blanks of `FillIn` no longer call `onChange` while the text is not a valid response (`-`, `1e`). Before, they sent `null`, which a host saved as a cleared answer. An emptied box still sends `null`.
